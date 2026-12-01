@@ -85,6 +85,24 @@ export default class GameScene extends Phaser.Scene {
             assetPath('ui/heart.png')
         );
 
+        // 아군 교체창 이미지 불러오기
+        this.load.image(
+            'replace_panel',
+            assetPath('ui/replace_panel.png')
+        );
+
+        // 아군 교체 취소 버튼 이미지 불러오기
+        this.load.image(
+            'dont_replace_button',
+            assetPath('ui/dont_replace_button.png')
+        );
+
+        // 아군 선택 슬롯 이미지 불러오기
+        this.load.image(
+            'monster_slot',
+            assetPath('ui/monster_slot.png')
+        );
+
         // 플레이어 이미지 불러오기
         this.load.image(
             'player',
