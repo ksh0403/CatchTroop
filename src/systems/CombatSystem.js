@@ -5,7 +5,7 @@ import { showGameOverUI } from '../ui/GameOverUI.js';
 import { GAME_EVENTS } from '../config/gameEvents.js';
 
 import {
-    GAME,
+    WORLD,
     PLAYER,
     ENEMY,
     ALLY,
@@ -106,12 +106,12 @@ export function updateEnemyBullets(scene, time, dt) {
             continue;
         }
 
-        // 화면 밖으로 나간 탄환 제거
+        // 월드 밖으로 나간 탄환 제거
         if (
             bullet.x < 0 ||
-            bullet.x > GAME.WIDTH ||
+            bullet.x > WORLD.WIDTH ||
             bullet.y < 0 ||
-            bullet.y > GAME.HEIGHT
+            bullet.y > WORLD.HEIGHT
         ) {
             bullet.destroy();
             scene.enemyBullets.splice(i, 1);
@@ -160,12 +160,12 @@ export function updateBullets(scene, dt) {
             continue;
         }
 
-        // 화면 밖으로 나간 탄환 제거
+        // 월드 밖으로 나간 탄환 제거
         if (
             bullet.x < 0 ||
-            bullet.x > GAME.WIDTH ||
+            bullet.x > WORLD.WIDTH ||
             bullet.y < 0 ||
-            bullet.y > GAME.HEIGHT
+            bullet.y > WORLD.HEIGHT
         ) {
             bullet.destroy();
             scene.bullets.splice(i, 1);

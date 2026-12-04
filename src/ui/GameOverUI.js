@@ -13,7 +13,9 @@ export function showGameOverUI(scene) {
         GAME.HEIGHT,
         0x000000,
         0.55
-    ).setDepth(30);
+    )
+        .setScrollFactor(0)
+        .setDepth(30);
 
     // 게임 오버 패널 이미지
     scene.add.image(
@@ -22,6 +24,7 @@ export function showGameOverUI(scene) {
         'game_over_panel'
     )
         .setDisplaySize(680, 453)
+        .setScrollFactor(0)
         .setDepth(31);
 
     // 기록 텍스트 스타일
@@ -39,6 +42,7 @@ export function showGameOverUI(scene) {
         recordStyle
     )
         .setOrigin(1, 0.5)
+        .setScrollFactor(0)
         .setDepth(32);
 
     // 실제 몬스터 처치 수
@@ -49,6 +53,7 @@ export function showGameOverUI(scene) {
         recordStyle
     )
         .setOrigin(1, 0.5)
+        .setScrollFactor(0)
         .setDepth(32);
 
     // 최종 점수
@@ -65,5 +70,6 @@ export function showGameOverUI(scene) {
         }
     )
         .setOrigin(0.5)
+        .setScrollFactor(0)
         .setDepth(32);
 }

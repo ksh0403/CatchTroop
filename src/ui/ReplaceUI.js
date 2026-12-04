@@ -435,6 +435,18 @@ export function showReplaceUI(scene) {
 
         console.log('아군 교체 취소!');
     });
+
+    // 아군 교체창을 카메라 이동과 관계없이 화면에 고정
+    scene.replacePanel.setScrollFactor(0);
+    scene.captureInfoText.setScrollFactor(0);
+    scene.capturePreview.setScrollFactor(0);
+    scene.capturePreviewImage.setScrollFactor(0);
+    scene.cancelButton.setScrollFactor(0);
+
+    // 아군 슬롯, 몬스터 이미지, 이름, 아이콘, 클릭 영역 고정
+    scene.replaceButtons.forEach(item => {
+        item.setScrollFactor(0);
+    });
 }
 
 export function closeReplaceUI(scene) {

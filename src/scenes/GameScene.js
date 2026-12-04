@@ -6,6 +6,7 @@ import { assetPath } from '../utils/assetPath.js';
 
 import {
     GAME,
+    WORLD,
     ALLY
 } from '../config/gameConstants.js';
 
@@ -142,24 +143,41 @@ export default class GameScene extends Phaser.Scene {
         // 게임 화면이 서서히 밝아지는 효과
         this.cameras.main.fadeIn(600, 0, 0, 0);
 
-        // 게임 필드 배경 표시
-        this.fieldBackground = this.add.image(
-            GAME.WIDTH / 2,
-            GAME.HEIGHT / 2,
-            'field_background'
-        );
-
-        this.fieldBackground.setDisplaySize(
-            GAME.WIDTH,
-            GAME.HEIGHT
-        );
-        this.fieldBackground.setDepth(-100);
+        // 게임 필드 배경 반복 배치
+        for (let y = 0; y < WORLD.HEIGHT; y += GAME.HEIGHT) {
+            for (let x = 0; x < WORLD.WIDTH; x += GAME.WIDTH) {
+                this.add.image(
+                    x + GAME.WIDTH / 2,
+                    y + GAME.HEIGHT / 2,
+                    'field_background'
+                )
+                    .setDisplaySize(GAME.WIDTH, GAME.HEIGHT)
+                    .setDepth(-100);
+            }
+        }
 
         // 배경
         this.cameras.main.setBackgroundColor('#294b3a');
 
         // 플레이어 생성
         createPlayer(this);
+
+        // 카메라 이동 범위 설정
+        this.cameras.main.setBounds(
+            0,
+            0,
+            WORLD.WIDTH,
+            WORLD.HEIGHT
+        );
+
+        // 카메라가 플레이어를 따라가도록 설정
+        this.cameras.main.startFollow(this.player);
+
+        // 카메라 초기 위치 설정
+        this.cameras.main.centerOn(
+            this.player.x,
+            this.player.y
+        );
 
         // 키보드 입력
         this.cursors = this.input.keyboard.createCursorKeys();
@@ -235,7 +253,10 @@ export default class GameScene extends Phaser.Scene {
             color: '#ffffff',
             stroke: '#000000',
             strokeThickness: 3,
-        }).setOrigin(0.5);
+        })
+            .setOrigin(0.5)
+            .setScrollFactor(0)
+            .setDepth(10);
     }
 
     update(time, delta) {

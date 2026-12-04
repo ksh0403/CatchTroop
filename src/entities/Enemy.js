@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { ENEMY } from '../config/gameConstants.js';
+import { GAME, WORLD, ENEMY } from '../config/gameConstants.js';
 import { createMonsterImage } from '../utils/monsterVisuals.js';
 import { separateEntities } from '../utils/entityMovement.js';
 
@@ -10,29 +10,66 @@ import {
 
 // 적 몬스터 생성
 export function spawnEnemy(scene) {
-    let spawnX = 100;
-    let spawnY = 100;
+    let spawnX = 0;
+    let spawnY = 0;
     let validPosition = false;
 
-    // 최대 30번까지 겹치지 않는 위치 탐색
-    for (let attempt = 0; attempt < 30; attempt++) {
-        const x = Phaser.Math.Between(30, 770);
-        const y = Phaser.Math.Between(100, 520);
+    // 플레이어 기준 현재 카메라 영역 계산
+    const cameraX = Phaser.Math.Clamp(
+        scene.player.x - GAME.WIDTH / 2,
+        0,
+        WORLD.WIDTH - GAME.WIDTH
+    );
 
-        // 다른 적과 최소 50px 간격 유지
+    const cameraY = Phaser.Math.Clamp(
+        scene.player.y - GAME.HEIGHT / 2,
+        0,
+        WORLD.HEIGHT - GAME.HEIGHT
+    );
+
+    // 최대 30번까지 적 생성 위치 탐색
+    for (let attempt = 0; attempt < 30; attempt++) {
+        // 무작위 방향 결정
+        const angle = Math.random() * Math.PI * 2;
+
+        // 플레이어와의 생성 거리 결정
+        const distance = Phaser.Math.Between(
+            ENEMY.SPAWN_MIN_DISTANCE,
+            ENEMY.SPAWN_MAX_DISTANCE
+        );
+
+        // 플레이어 위치를 기준으로 생성 좌표 계산
+        const x = scene.player.x + Math.cos(angle) * distance;
+        const y = scene.player.y + Math.sin(angle) * distance;
+
+        // 월드 경계를 벗어나는 위치 제외
+        if (
+            x < ENEMY.SPAWN_PADDING ||
+            x > WORLD.WIDTH - ENEMY.SPAWN_PADDING ||
+            y < ENEMY.SPAWN_PADDING ||
+            y > WORLD.HEIGHT - ENEMY.SPAWN_PADDING
+        ) {
+            continue;
+        }
+
+        // 현재 화면 안에 보이는 위치 제외
+        const isInsideScreen =
+            x >= cameraX - ENEMY.SPAWN_PADDING &&
+            x <= cameraX + GAME.WIDTH + ENEMY.SPAWN_PADDING &&
+            y >= cameraY - ENEMY.SPAWN_PADDING &&
+            y <= cameraY + GAME.HEIGHT + ENEMY.SPAWN_PADDING;
+
+        if (isInsideScreen) continue;
+
+        // 다른 적과 최소 간격 유지
         const tooCloseToEnemy = scene.enemies.some(enemy => {
-            return Phaser.Math.Distance.Between(
-                x, y, enemy.x, enemy.y
-            ) < 50;
+            return enemy.active &&
+                Phaser.Math.Distance.Between(
+                    x, y, enemy.x, enemy.y
+                ) < ENEMY.SPAWN_ENEMY_DISTANCE;
         });
 
-        // 플레이어와 최소 150px 간격 유지
-        const tooCloseToPlayer =
-            Phaser.Math.Distance.Between(
-                x, y, scene.player.x, scene.player.y
-            ) < 150;
-
-        if (!tooCloseToEnemy && !tooCloseToPlayer) {
+        if (!tooCloseToEnemy) {
             spawnX = x;
             spawnY = y;
             validPosition = true;

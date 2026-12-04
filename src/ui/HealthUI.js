@@ -7,7 +7,9 @@ export function createHealthUI(scene) {
         color: '#ffffff',
         stroke: '#000000',
         strokeThickness: 3,
-    });
+    })
+        .setScrollFactor(0)
+        .setDepth(10);
 
     // 체력 하트 이미지
     scene.hpHearts = [];
@@ -20,6 +22,9 @@ export function createHealthUI(scene) {
         );
 
         heart.setDisplaySize(45, 32);
+        heart.setScrollFactor(0);
+        heart.setDepth(10);
+
         scene.hpHearts.push(heart);
     }
 }

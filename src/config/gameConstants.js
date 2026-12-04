@@ -1,10 +1,17 @@
-
 // ─────────────────────
 // 게임 화면 설정
 // ─────────────────────
 export const GAME = {
     WIDTH: 800,                  // 게임 화면 너비 (px)
     HEIGHT: 600,                 // 게임 화면 높이 (px)
+};
+
+// ─────────────────────
+// 게임 월드 설정
+// ─────────────────────
+export const WORLD = {
+    WIDTH: 2400,
+    HEIGHT: 1800,
 };
 
 // ─────────────────────
@@ -28,6 +35,11 @@ export const ENEMY = {
 
     SPAWN_INTERVAL: 5000,        // 새로운 적 생성 주기 (5초)
     RESPAWN_DELAY: 3000,         // 적 처치 후 재생성 대기 시간 (3초)
+
+    SPAWN_MIN_DISTANCE: 350,     // 플레이어와 최소 생성 거리
+    SPAWN_MAX_DISTANCE: 550,     // 플레이어와 최대 생성 거리
+    SPAWN_PADDING: 30,           // 월드 경계 여백
+    SPAWN_ENEMY_DISTANCE: 50,    // 생성 시 다른 적과의 최소 간격
 
     MELEE_DISTANCE: 30,          // 근접형 적의 목표 접근 거리 (px)
     RANGED_DISTANCE: 150,        // 원거리형 적의 목표 접근 거리 (px)
