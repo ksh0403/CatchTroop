@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { spawnAlly } from '../entities/Ally.js';
 import { GAME_EVENTS } from '../config/gameEvents.js';
+import { MONSTER_NAMES } from '../data/monsterData.js';
 
 import {
     destroyCaptureCandidate
@@ -29,21 +30,14 @@ export function registerReplaceUIEvents(scene) {
 }
 
 export function showReplaceUI(scene) {
-    // 교체 창 배경
-    scene.replacePanel = scene.add.rectangle(
-        400, 300, 680, 320, 0x172a23
-    ).setStrokeStyle(3, 0xffffff).setDepth(20);
-
-    // 안내 문구
-    scene.replaceText = scene.add.text(
-        400, 180,
-        'Troop Full! Choose an ally to replace.',
-        {
-            fontSize: '22px',
-            color: '#ffffff',
-            fontStyle: 'bold',
-        }
-    ).setOrigin(0.5).setDepth(21);
+    // 교체 창 배경 이미지
+    scene.replacePanel = scene.add.image(
+        400,
+        300,
+        'replace_panel'
+    )
+        .setDisplaySize(740, 490)
+        .setDepth(20);
 
     // 아군 선택 버튼을 저장할 배열
     scene.replaceButtons = [];
@@ -56,17 +50,80 @@ export function showReplaceUI(scene) {
             ? '원거리형'
             : '근접형';
 
+    // 새로 포획한 몬스터의 한글 이름
+    const candidateName =
+        MONSTER_NAMES[candidate.monsterKey] ?? candidate.monsterKey;
+
+    // NEW CAPTURE 제목
     scene.captureInfoText = scene.add.text(
-        145,
-        240,
-        `NEW CAPTURE\n${candidateType}`,
+        165,
+        275,
+        'NEW CAPTURE',
         {
             fontSize: '15px',
-            color: '#facc15',
-            align: 'center',
-            lineSpacing: 8
+            fontFamily: 'Arial, sans-serif',
+            color: '#713b9c',
+            fontStyle: 'bold',
+            resolution: 2
         }
     ).setOrigin(0.5).setDepth(22);
+
+    // 신규 몬스터 한글 이름
+    const captureNameText = scene.add.text(
+        165,
+        300,
+        candidateName,
+        {
+            fontSize: '20px',
+            fontFamily: 'Arial, sans-serif',
+            color: '#713b9c',
+            fontStyle: 'bold',
+            resolution: 2
+        }
+    ).setOrigin(0.5).setDepth(22);
+
+    // 교체 창을 닫을 때 함께 제거
+    scene.replaceButtons.push(captureNameText);
+
+    // 새로 포획한 몬스터의 공격 유형 표시
+    const captureTypeText = scene.add.text(
+        174,
+        402,
+        candidateType,
+        {
+            fontSize: '15px',
+            fontFamily: 'Arial, sans-serif',
+            color: '#713b9c',
+            fontStyle: 'bold',
+            resolution: 2
+        }
+    ).setOrigin(0.5).setDepth(22);
+
+    // 교체 창을 닫을 때 함께 제거
+    scene.replaceButtons.push(captureTypeText);
+
+    // 신규 포획 몬스터의 공격 유형 아이콘
+    const captureTypeIconKey =
+        candidate.monsterType === 'ranged'
+            ? 'ranged_icon'
+            : 'melee_icon';
+
+    const captureTypeIcon = scene.add.image(
+        captureTypeText.x - captureTypeText.width / 2 - 11,
+        402,
+        captureTypeIconKey
+    )
+        .setDisplaySize(18, 18)
+        .setTint(0x713b9c)
+        .setDepth(24);
+
+    // 아이콘 원본 비율 유지
+    captureTypeIcon.setScale(
+        15 / Math.max(captureTypeIcon.width, captureTypeIcon.height)
+    );
+
+    // 교체 창을 닫을 때 아이콘도 함께 제거
+    scene.replaceButtons.push(captureTypeIcon);
 
     // 새로 포획한 몬스터의 미리보기
     const captureColor =
@@ -75,9 +132,9 @@ export function showReplaceUI(scene) {
             : 0x6ee7b7;
 
     scene.capturePreview = scene.add.circle(
-        145,  // X: NEW CAPTURE와 같은 위치
-        300,  // Y: 미리보기 위치
-        32,   // 원의 반지름
+        165,
+        352,
+        32,
         captureColor
     ).setDepth(22);
 
@@ -118,14 +175,31 @@ export function showReplaceUI(scene) {
 
             // NEW CAPTURE 글씨도 함께 반짝이게 표시
             const textColor = Phaser.Display.Color.Interpolate.ColorWithColor(
-                Phaser.Display.Color.HexStringToColor('#facc15'),
-                Phaser.Display.Color.HexStringToColor('#fff5b3'),
+                Phaser.Display.Color.HexStringToColor('#713b9c'),
+                Phaser.Display.Color.HexStringToColor('#b86be8'),
                 100,
                 value * 100
             );
 
-            scene.captureInfoText.setColor(
-                Phaser.Display.Color.RGBToString(
+            // 반짝임에 사용할 공통 색상
+            const flashColor = Phaser.Display.Color.RGBToString(
+                textColor.r,
+                textColor.g,
+                textColor.b
+            );
+
+            // NEW CAPTURE 제목 반짝임
+            scene.captureInfoText.setColor(flashColor);
+
+            // 신규 몬스터 이름 반짝임
+            captureNameText.setColor(flashColor);
+
+            // 공격 유형 텍스트 반짝임
+            captureTypeText.setColor(flashColor);
+
+            // 공격 유형 아이콘 반짝임
+            captureTypeIcon.setTint(
+                Phaser.Display.Color.GetColor(
                     textColor.r,
                     textColor.g,
                     textColor.b
@@ -142,29 +216,18 @@ export function showReplaceUI(scene) {
         const col = i % 5;
         const row = Math.floor(i / 5);
 
-        const x = 260 + col * 100;
-        const y = 250 + row * 75;
+        const x = 265 + col * 90;
+        const y = 285 + row * 75;
 
-        // 아군 선택 칸의 둥근 배경
-        const slotBg = scene.add.graphics();
-
-        // 선택 칸 배경을 그리는 함수
-        const drawSlot = (color) => {
-            slotBg.clear();
-            slotBg.fillStyle(color, 1);
-            slotBg.fillRoundedRect(
-                x - 45,
-                y - 32.5,
-                90,
-                65,
-                12
-            );
-        };
-
-        // 기본 차콜 색상
-        drawSlot(0x30383B);
-
-        slotBg.setDepth(20);
+        // 아군 선택 슬롯 배경 이미지
+        const slotBg = scene.add.image(
+            x,
+            y,
+            'monster_slot'
+        )
+            .setDisplaySize(100, 88)
+            .setOrigin(0.5)
+            .setDepth(21);
 
         // 취소하거나 교체할 때 배경도 제거하도록 등록
         scene.replaceButtons.push(slotBg);
@@ -174,33 +237,85 @@ export function showReplaceUI(scene) {
                 ? '원거리형'
                 : '근접형';
 
-        const button = scene.add.text(
+        // 아군 슬롯 클릭 영역
+        const button = scene.add.zone(
             x,
             y,
-            monsterLabel,
-            {
-                fontSize: '13px',
-                color: '#ffffff',
-                fixedWidth: 90,
-                fixedHeight: 65,
-                align: 'center',
-                padding: { top: 43 },
-            }
+            85,
+            75
         )
-            .setOrigin(0.5)
-            .setDepth(21)
+            .setDepth(22)
             .setInteractive({ useHandCursor: true });
 
         scene.replaceButtons.push(button);
 
-        // 마우스를 올리면 살짝 밝아짐
+        // 공격 유형 텍스트
+        const typeText = scene.add.text(
+            x,
+            y + 21,
+            monsterLabel,
+            {
+                fontSize: '11px',
+                fontFamily: 'Arial, sans-serif',
+                color: '#4a2c18',
+                fontStyle: 'bold',
+                resolution: 2
+            }
+        )
+            .setOrigin(0.5)
+            .setDepth(24);
+
+        // 공격 유형 아이콘
+        const typeIconKey =
+            scene.allies[i].monsterType === 'ranged'
+                ? 'ranged_icon'
+                : 'melee_icon';
+
+        const iconSize = 10;
+        const iconGap = 1;
+
+        const typeIcon = scene.add.image(
+            x,
+            y + (typeIconKey === 'melee_icon' ? 22 : 20),
+            typeIconKey
+        )
+            .setTint(0x4a2c18)
+            .setDepth(24);
+
+        // 아이콘 원본 비율 유지
+        typeIcon.setScale(
+            iconSize / Math.max(typeIcon.width, typeIcon.height)
+        );
+
+        // 실제 표시 너비 계산
+        const iconWidth = typeIcon.displayWidth;
+        const textWidth = typeText.width;
+
+        // 아이콘과 텍스트 전체 가운데 정렬
+        const totalWidth = iconWidth + iconGap + textWidth;
+        const startX = x - totalWidth / 2;
+
+        typeIcon.setX(startX + iconWidth / 2);
+
+        typeText.setX(
+            startX + iconWidth + iconGap + textWidth / 2
+        );
+
+        // 교체 창을 닫을 때 함께 제거
+        scene.replaceButtons.push(typeText);
+        scene.replaceButtons.push(typeIcon);
+
+        // 슬롯 밝기 효과 생성
+        const slotFX = slotBg.postFX.addColorMatrix();
+
+        // 마우스를 올리면 슬롯이 밝아짐
         button.on('pointerover', () => {
-            drawSlot(0x465256);
+            slotFX.brightness(1.3);
         });
 
-        // 마우스를 벗어나면 원래 색으로 돌아옴
+        // 마우스를 벗어나면 기존 밝기로 복구
         button.on('pointerout', () => {
-            drawSlot(0x30383B);
+            slotFX.reset();
         });
 
         button.on('pointerdown', () => {
@@ -249,46 +364,59 @@ export function showReplaceUI(scene) {
 
         const preview = scene.add.image(
             x,
-            y - 8,
+            y,
             previewImageKey
         );
 
-        preview.setDisplaySize(40, 40);
-        preview.setDepth(22);
+        preview.setDisplaySize(50, 50);
+        preview.setDepth(23);
 
         // 나중에 창을 닫을 때 함께 제거하기
         scene.replaceButtons.push(preview);
+
+        // 아군 몬스터의 한글 이름
+        const monsterName =
+            MONSTER_NAMES[ally.monsterKey] ?? ally.monsterKey;
+
+        // 몬스터 이미지 위에 이름 표시
+        const nameText = scene.add.text(
+            x,
+            y - 17,
+            monsterName,
+            {
+                fontSize: '12px',
+                fontFamily: 'Arial, sans-serif',
+                color: '#4a2c18',
+                fontStyle: 'bold',
+                resolution: 2
+            }
+        )
+            .setOrigin(0.5)
+            .setDepth(24);
+
+        // 교체 창을 닫을 때 이름도 함께 제거
+        scene.replaceButtons.push(nameText);
     }
 
-    // 교체 취소 버튼
-    scene.cancelButton = scene.add.text(
-        400, 405,
-        'Don\'t Replace',
-        {
-            fontSize: '24px',
-            color: '#ffffff',
-            backgroundColor: '#475569',
-            padding: { x: 20, y: 10 },
-        }
+    // 교체 취소 버튼 이미지
+    scene.cancelButton = scene.add.image(
+        400,
+        435,
+        'dont_replace_button'
     )
+        .setDisplaySize(260, 85)
         .setOrigin(0.5)
-        .setDepth(21)
+        .setDepth(23)
         .setInteractive({ useHandCursor: true });
 
-    // 마우스를 올리면 버튼 밝게 표시
+    // 마우스를 올리면 버튼 크기 확대
     scene.cancelButton.on('pointerover', () => {
-        scene.cancelButton.setStyle({
-            backgroundColor: '#64748b',
-            color: '#ffffff'
-        });
+        scene.cancelButton.setDisplaySize(273, 89);
     });
 
-    // 마우스를 떼면 기존 색상으로 복구
+    // 마우스를 벗어나면 기존 크기로 복구
     scene.cancelButton.on('pointerout', () => {
-        scene.cancelButton.setStyle({
-            backgroundColor: '#475569',
-            color: '#ffffff'
-        });
+        scene.cancelButton.setDisplaySize(260, 85);
     });
 
     // Don't Replace 버튼을 클릭하면 교체 창 닫기
@@ -311,7 +439,6 @@ export function showReplaceUI(scene) {
 
 export function closeReplaceUI(scene) {
     scene.replacePanel.destroy();
-    scene.replaceText.destroy();
     scene.captureInfoText.destroy();
     scene.capturePreview.destroy();
 
