@@ -124,6 +124,9 @@ export default class GameScene extends Phaser.Scene {
                 assetPath(`monsters/ranged/${monster}.png`)
             );
         }
+
+        this.load.image('melee_icon', assetPath('ui/melee_icon.png'));
+        this.load.image('ranged_icon', assetPath('ui/ranged_icon.png'));
     }
 
     create() {
