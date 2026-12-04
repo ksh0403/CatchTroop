@@ -91,3 +91,12 @@ export const SCORE = {
     SURVIVAL_PER_SECOND: 1, // 생존 1초당 점수
     PER_KILL: 10           // 몬스터 처치당 점수
 };
+
+// ─────────────────────
+// 난이도 시스템 설정
+// ─────────────────────
+export const DIFFICULTY = {
+    INCREASE_INTERVAL: 60,          // 난이도 상승 주기 (60초)
+    SPAWN_INTERVAL_DECREASE: 500,   // 생성 주기 감소량 (0.5초)
+    MIN_SPAWN_INTERVAL: 2000,       // 최소 적 생성 주기 (2초)
+};

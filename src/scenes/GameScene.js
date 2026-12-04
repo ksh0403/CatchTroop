@@ -6,7 +6,6 @@ import { assetPath } from '../utils/assetPath.js';
 
 import {
     GAME,
-    ENEMY,
     ALLY
 } from '../config/gameConstants.js';
 
@@ -49,6 +48,11 @@ import {
     initSurvivalTime,
     updateSurvivalTime
 } from '../systems/SurvivalSystem.js';
+
+import {
+    initDifficulty,
+    updateDifficulty
+} from '../systems/DifficultySystem.js';
 
 import {
     createSurvivalUI,
@@ -208,17 +212,6 @@ export default class GameScene extends Phaser.Scene {
         this.enemies = [];
         spawnEnemy(this);
 
-        // 5초마다 새로운 적 생성
-        this.time.addEvent({
-            delay: ENEMY.SPAWN_INTERVAL,
-            callback: () => {
-                if (!this.isGameOver && !this.isReplacingAlly) {
-                    spawnEnemy(this);
-                }
-            },
-            loop: true,
-        });
-
         // 아군 수 표시 UI 생성
         createTroopUI(this);
 
@@ -227,6 +220,9 @@ export default class GameScene extends Phaser.Scene {
 
         // 생존 시간 초기화
         initSurvivalTime(this);
+
+        // 난이도 시스템 초기화
+        initDifficulty(this);
 
         // 생존 시간 UI 생성
         createSurvivalUI(this);
@@ -274,6 +270,9 @@ export default class GameScene extends Phaser.Scene {
 
         // 생존 시간 갱신
         updateSurvivalTime(this, dt);
+
+        // 생존 시간에 따른 난이도 갱신
+        updateDifficulty(this, dt);
 
         // 생존 시간 UI 갱신
         updateSurvivalUI(this);
