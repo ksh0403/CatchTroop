@@ -1,8 +1,12 @@
 import Phaser from 'phaser';
 import { updateTroopUI } from '../ui/TroopUI.js';
-import { ALLY } from '../config/gameConstants.js';
 import { createMonsterImage } from '../utils/monsterVisuals.js';
 import { separateEntities } from '../utils/entityMovement.js';
+
+import {
+    ALLY,
+    GRAPHICS
+} from '../config/gameConstants.js';
 
 import {
     getNearestEnemy,
@@ -144,9 +148,11 @@ export function updateAllies(scene, time, dt) {
                         );
 
                         // 파란색 발광 효과
-                        bullet.postFX.addGlow(
-                            0x3b82f6, 8, 0, false
-                        );
+                        if (GRAPHICS.ENABLE_GLOW) {
+                            bullet.postFX.addGlow(
+                                0x3b82f6, 8, 0, false
+                            );
+                        }
 
                         bullet.vx = Math.cos(angle);
                         bullet.vy = Math.sin(angle);

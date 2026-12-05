@@ -9,7 +9,8 @@ import {
     PLAYER,
     ENEMY,
     ALLY,
-    COMBAT
+    COMBAT,
+    GRAPHICS
 } from '../config/gameConstants.js';
 
 // 플레이어 피해 및 사망 처리
@@ -220,7 +221,9 @@ export function shootBullet(scene, targetEnemy) {
     );
 
     // 플레이어 마법탄 보라색 발광 효과
-    bullet.postFX.addGlow(0xa855f7, 8, 0, false);
+    if (GRAPHICS.ENABLE_GLOW) {
+        bullet.postFX.addGlow(0xa855f7, 8, 0, false);
+    }
 
     bullet.vx = Math.cos(angle);
     bullet.vy = Math.sin(angle);

@@ -1,7 +1,13 @@
 import Phaser from 'phaser';
-import { GAME, WORLD, ENEMY } from '../config/gameConstants.js';
 import { createMonsterImage } from '../utils/monsterVisuals.js';
 import { separateEntities } from '../utils/entityMovement.js';
+
+import {
+    GAME,
+    WORLD,
+    ENEMY,
+    GRAPHICS
+} from '../config/gameConstants.js';
 
 import {
     MELEE_MONSTERS,
@@ -221,7 +227,9 @@ export function updateEnemies(scene, time, dt) {
             );
 
             // 적군 마법탄 빨간색 발광 효과
-            bullet.postFX.addGlow(0xff3333, 8, 0, false);
+            if (GRAPHICS.ENABLE_GLOW) {
+                bullet.postFX.addGlow(0xff3333, 8, 0, false);
+            }
 
             bullet.vx = Math.cos(angle);
             bullet.vy = Math.sin(angle);

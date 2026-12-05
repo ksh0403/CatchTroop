@@ -71,6 +71,11 @@ import {
     updateScoreUI
 } from '../ui/ScoreUI.js';
 
+import {
+    createDebugUI,
+    updateDebugUI
+} from '../ui/DebugUI.js';
+
 export default class GameScene extends Phaser.Scene {
     constructor() {
         super('GameScene');
@@ -248,6 +253,9 @@ export default class GameScene extends Phaser.Scene {
         // 점수 UI 생성
         createScoreUI(this);
 
+        // 개발용 성능 측정 UI 생성
+        createDebugUI(this);
+
         this.add.text(400, 550, 'Move: WASD / Arrow Keys', {
             fontSize: '18px',
             color: '#ffffff',
@@ -260,6 +268,9 @@ export default class GameScene extends Phaser.Scene {
     }
 
     update(time, delta) {
+        // 개발용 성능 측정 UI 갱신
+        updateDebugUI(this, time);
+
         // 아군 교체 창이 열려 있으면 게임 진행 중단
         if (this.isReplacingAlly) {
             return;

@@ -18,7 +18,7 @@ export const WORLD = {
 // 플레이어 설정
 // ─────────────────────
 export const PLAYER = {
-    MAX_HP: 5,                   // 최대 체력
+    MAX_HP: 20,                   // 최대 체력
     MOVE_SPEED: 200,             // 이동 속도 (px/s)
     ATTACK_RANGE: 200,           // 자동 공격 범위 (px)
     ATTACK_COOLDOWN: 600,        // 공격 주기 (0.6초)
@@ -111,4 +111,11 @@ export const DIFFICULTY = {
     INCREASE_INTERVAL: 60,          // 난이도 상승 주기 (60초)
     SPAWN_INTERVAL_DECREASE: 500,   // 생성 주기 감소량 (0.5초)
     MIN_SPAWN_INTERVAL: 2000,       // 최소 적 생성 주기 (2초)
+};
+
+// ─────────────────────
+// 그래픽 효과 설정
+// ─────────────────────
+export const GRAPHICS = {
+    ENABLE_GLOW: false, // 발광 효과 활성화 여부
 };
