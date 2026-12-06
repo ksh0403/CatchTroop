@@ -60,6 +60,33 @@ export function spawnAlly(scene, x, y, monsterType, monsterKey) {
     // 기존 아군 원 숨기기
     ally.setAlpha(0);
 
+    // 아군 식별 링 생성
+    ally.selectionRing = scene.add.ellipse(
+        ally.x,
+        ally.y + GRAPHICS.ALLY_RING_OFFSET_Y,
+        GRAPHICS.ALLY_RING_WIDTH,
+        GRAPHICS.ALLY_RING_HEIGHT,
+        GRAPHICS.ALLY_RING_COLOR,
+        GRAPHICS.ALLY_RING_FILL_ALPHA
+    );
+
+    // 식별 링 테두리 설정
+    ally.selectionRing.setStrokeStyle(
+        GRAPHICS.ALLY_RING_STROKE_WIDTH,
+        GRAPHICS.ALLY_RING_COLOR,
+        GRAPHICS.ALLY_RING_STROKE_ALPHA
+    );
+
+    // 몬스터 이미지보다 아래에 표시
+    ally.selectionRing.setDepth(1);
+
+    // 아군 제거 시 식별 링도 함께 제거
+    ally.once('destroy', () => {
+        if (ally.selectionRing?.active) {
+            ally.selectionRing.destroy();
+        }
+    });
+
     // 아군별 공격 시간 기록
     ally.lastAttackTime = 0;
 
@@ -246,7 +273,15 @@ export function updateAllyAnimations(scene, time) {
                 ally.x,
                 ally.y - allyBounce
             );
-
+            
+            // 아군 식별 링 위치 갱신
+            if (ally.selectionRing) {
+                ally.selectionRing.setPosition(
+                    ally.x,
+                    ally.y + GRAPHICS.ALLY_RING_OFFSET_Y
+                );
+            }
+            
             // 이동 방향에 따라 이미지 좌우 반전
             if (ally.x < ally.prevX) {
                 ally.monsterImage.setFlipX(false);

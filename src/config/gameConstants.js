@@ -117,5 +117,14 @@ export const DIFFICULTY = {
 // 그래픽 효과 설정
 // ─────────────────────
 export const GRAPHICS = {
-    ENABLE_GLOW: false, // 발광 효과 활성화 여부
+    ENABLE_GLOW: false,
+
+    // 아군 식별 링 설정
+    ALLY_RING_WIDTH: 38,
+    ALLY_RING_HEIGHT: 14,
+    ALLY_RING_COLOR: 0x2563eb,
+    ALLY_RING_FILL_ALPHA: 0.45,
+    ALLY_RING_STROKE_WIDTH: 0,
+    ALLY_RING_STROKE_ALPHA: 0,
+    ALLY_RING_OFFSET_Y: 12,
 };
