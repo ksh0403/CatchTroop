@@ -398,55 +398,166 @@ export function showReplaceUI(scene) {
         scene.replaceButtons.push(nameText);
     }
 
-    // 교체 취소 버튼 이미지
-    scene.cancelButton = scene.add.image(
-        400,
-        435,
-        'dont_replace_button'
-    )
-        .setDisplaySize(260, 85)
-        .setOrigin(0.5)
-        .setDepth(23)
-        .setInteractive({ useHandCursor: true });
 
-    // 마우스를 올리면 버튼 크기 확대
-    scene.cancelButton.on('pointerover', () => {
-        scene.cancelButton.setDisplaySize(273, 89);
-    });
+    // ─────────────────────
+    // 교체 취소 단축키 안내
+    // ─────────────────────
 
-    // 마우스를 벗어나면 기존 크기로 복구
-    scene.cancelButton.on('pointerout', () => {
-        scene.cancelButton.setDisplaySize(260, 85);
-    });
+    const skipCenterX = 400;
+    const skipCenterY = 435;
 
-    // Don't Replace 버튼을 클릭하면 교체 창 닫기
-    scene.cancelButton.on('pointerdown', () => {
-        // 포획 후보 제거
-        const candidate = scene.selectedCaptureCandidate;
+    // 안내 문구 공통 스타일
+    const skipTextStyle = {
+        fontSize: '18px',
+        fontFamily: 'Georgia, serif',
+        color: '#713b9c',
+        fontStyle: 'bold',
+        resolution: 2
+    };
 
-        destroyCaptureCandidate(scene, candidate);
+    // Press 텍스트
+    const pressText = scene.add.text(
+        0,
+        skipCenterY,
+        'Press',
+        skipTextStyle
+    ).setOrigin(0.5).setDepth(24);
 
-        scene.captureCandidates = scene.captureCandidates.filter(
-            item => item !== candidate
-        );
+    // SPACE 텍스트
+    const spaceText = scene.add.text(
+        0,
+        skipCenterY,
+        'SPACE',
+        skipTextStyle
+    ).setOrigin(0.5).setDepth(24);
 
-        // 교체 창 닫기 + 타이머 재개
-        closeReplaceUI(scene);
+    // to Skip 텍스트
+    const toSkipText = scene.add.text(
+        0,
+        skipCenterY,
+        'to Skip',
+        skipTextStyle
+    ).setOrigin(0.5).setDepth(24);
 
-        console.log('아군 교체 취소!');
-    });
+    // SPACE 키 테두리 크기
+    const keyWidth = spaceText.width + 60;
+    const keyHeight = 28;
+    const textGap = 8;
+
+    // 전체 안내 문구 너비 계산
+    const totalSkipWidth =
+        pressText.width +
+        keyWidth +
+        toSkipText.width +
+        textGap * 2;
+
+    // 전체 안내 문구 가운데 정렬
+    const skipStartX = skipCenterX - totalSkipWidth / 2;
+
+    pressText.setX(
+        skipStartX + pressText.width / 2
+    );
+
+    spaceText.setX(
+        skipStartX +
+        pressText.width +
+        textGap +
+        keyWidth / 2
+    );
+
+    toSkipText.setX(
+        skipStartX +
+        pressText.width +
+        textGap +
+        keyWidth +
+        textGap +
+        toSkipText.width / 2
+    );
+
+    // SPACE 키보드 디자인
+    const spaceBorder = scene.add.graphics();
+
+    const keyX = spaceText.x - keyWidth / 2;
+    const keyY = skipCenterY - keyHeight / 2;
+    const keyRadius = 5;
+    const keyThickness = 4;
+
+    // 키보드 아래쪽 두께
+    spaceBorder.fillStyle(0x713b9c, 1);
+
+    spaceBorder.fillRoundedRect(
+        keyX,
+        keyY + keyThickness,
+        keyWidth,
+        keyHeight,
+        keyRadius
+    );
+
+    // 키보드 윗면 배경
+    spaceBorder.fillStyle(0xfff0d6, 1);
+
+    spaceBorder.fillRoundedRect(
+        keyX,
+        keyY,
+        keyWidth,
+        keyHeight,
+        keyRadius
+    );
+
+    // 키보드 윗면 테두리
+    spaceBorder.lineStyle(2, 0x713b9c, 1);
+
+    spaceBorder.strokeRoundedRect(
+        keyX,
+        keyY,
+        keyWidth,
+        keyHeight,
+        keyRadius
+    );
+
+    spaceBorder.setDepth(23);
+
+    // 교체 창을 닫을 때 함께 제거
+    scene.replaceButtons.push(
+        pressText,
+        spaceText,
+        toSkipText,
+        spaceBorder
+    );
 
     // 아군 교체창을 카메라 이동과 관계없이 화면에 고정
     scene.replacePanel.setScrollFactor(0);
     scene.captureInfoText.setScrollFactor(0);
     scene.capturePreview.setScrollFactor(0);
     scene.capturePreviewImage.setScrollFactor(0);
-    scene.cancelButton.setScrollFactor(0);
 
     // 아군 슬롯, 몬스터 이미지, 이름, 아이콘, 클릭 영역 고정
     scene.replaceButtons.forEach(item => {
         item.setScrollFactor(0);
     });
+}
+
+// 아군 교체 취소
+export function skipReplaceUI(scene) {
+    // 교체 모드가 아니면 실행하지 않음
+    if (!scene.isReplacingAlly) return;
+
+    // 포획 후보 확인
+    const candidate = scene.selectedCaptureCandidate;
+
+    if (!candidate) return;
+
+    // 포획 후보 제거
+    destroyCaptureCandidate(scene, candidate);
+
+    scene.captureCandidates = scene.captureCandidates.filter(
+        item => item !== candidate
+    );
+
+    // 교체 창 닫기 및 게임 재개
+    closeReplaceUI(scene);
+
+    console.log('아군 교체 취소!');
 }
 
 export function closeReplaceUI(scene) {
@@ -461,7 +572,6 @@ export function closeReplaceUI(scene) {
     }
 
     scene.capturePreviewImage.destroy();
-    scene.cancelButton.destroy();
 
     scene.replaceButtons.forEach(item => item.destroy());
     scene.replaceButtons = [];

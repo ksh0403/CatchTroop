@@ -1,7 +1,10 @@
 import Phaser from 'phaser';
 import { createHealthUI } from '../ui/HealthUI.js';
 import { createTroopUI } from '../ui/TroopUI.js';
-import { registerReplaceUIEvents } from '../ui/ReplaceUI.js';
+import {
+    registerReplaceUIEvents,
+    skipReplaceUI
+} from '../ui/ReplaceUI.js';
 import { assetPath } from '../utils/assetPath.js';
 
 import {
@@ -99,12 +102,6 @@ export default class GameScene extends Phaser.Scene {
         this.load.image(
             'replace_panel',
             assetPath('ui/replace_panel.png')
-        );
-
-        // 아군 교체 취소 버튼 이미지 불러오기
-        this.load.image(
-            'dont_replace_button',
-            assetPath('ui/dont_replace_button.png')
         );
 
         // 아군 선택 슬롯 이미지 불러오기
@@ -270,9 +267,19 @@ export default class GameScene extends Phaser.Scene {
     update(time, delta) {
         // 개발용 성능 측정 UI 갱신
         updateDebugUI(this, time);
-
+    
+        // 스페이스바를 한 번 눌렀는지 확인
+        const skipPressed = Phaser.Input.Keyboard.JustDown(
+            this.cursors.space
+        );
+    
         // 아군 교체 창이 열려 있으면 게임 진행 중단
         if (this.isReplacingAlly) {
+            // 스페이스바를 누르면 교체 취소
+            if (skipPressed) {
+                skipReplaceUI(this);
+            }
+    
             return;
         }
 

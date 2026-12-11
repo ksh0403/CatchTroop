@@ -18,7 +18,7 @@ export const WORLD = {
 // 플레이어 설정
 // ─────────────────────
 export const PLAYER = {
-    MAX_HP: 20,                   // 최대 체력
+    MAX_HP: 5,                   // 최대 체력
     MOVE_SPEED: 200,             // 이동 속도 (px/s)
     ATTACK_RANGE: 200,           // 자동 공격 범위 (px)
     ATTACK_COOLDOWN: 600,        // 공격 주기 (0.6초)
