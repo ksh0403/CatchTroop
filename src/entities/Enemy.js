@@ -14,6 +14,48 @@ import {
     RANGED_MONSTERS
 } from '../data/monsterData.js';
 
+// 적 몬스터 체력바 생성
+function createEnemyHealthBar(scene, enemy) {
+    const width = GRAPHICS.ENEMY_HP_BAR_WIDTH;
+    const height = GRAPHICS.ENEMY_HP_BAR_HEIGHT;
+
+    const x = enemy.x - width / 2;
+    const y = enemy.y - GRAPHICS.ENEMY_HP_BAR_OFFSET_Y;
+
+    // 체력바 배경
+    enemy.healthBarBg = scene.add.rectangle(
+        x - 1,
+        y,
+        width + 2,
+        height + 2,
+        GRAPHICS.ENEMY_HP_BAR_BG_COLOR
+    )
+        .setOrigin(0, 0.5)
+        .setDepth(4);
+
+    // 실제 체력 표시
+    enemy.healthBar = scene.add.rectangle(
+        x,
+        y,
+        width,
+        height,
+        GRAPHICS.ENEMY_HP_BAR_COLOR
+    )
+        .setOrigin(0, 0.5)
+        .setDepth(5);
+
+    // 적 몬스터 제거 시 체력바도 함께 제거
+    enemy.once('destroy', () => {
+        if (enemy.healthBarBg?.active) {
+            enemy.healthBarBg.destroy();
+        }
+
+        if (enemy.healthBar?.active) {
+            enemy.healthBar.destroy();
+        }
+    });
+}
+
 // 적 몬스터 생성
 export function spawnEnemy(scene) {
     let spawnX = 0;
@@ -93,7 +135,8 @@ export function spawnEnemy(scene) {
         0xff6b6b
     );
 
-    enemy.hp = ENEMY.MAX_HP;
+    enemy.maxHp = ENEMY.MAX_HP;
+    enemy.hp = enemy.maxHp;
     enemy.lastAttackTime = 0;
 
     // 몬스터 종류 결정
@@ -134,6 +177,9 @@ export function spawnEnemy(scene) {
     if (enemy.monsterImage) {
         enemy.setAlpha(0);
     }
+
+    // 적 몬스터 체력바 생성
+    createEnemyHealthBar(scene, enemy);
 
     scene.enemies.push(enemy);
 
@@ -204,6 +250,9 @@ export function updateEnemies(scene, time, dt) {
             enemy.prevY = enemy.y;
         }
 
+        // 적 몬스터 체력바 위치 갱신
+        updateEnemyHealthBarPosition(enemy);
+
         // 원거리형 몬스터 공격
         if (
             enemy.monsterType === 'ranged' &&
@@ -245,4 +294,31 @@ export function separateEnemies(scene) {
         scene.enemies,
         ENEMY.MIN_DISTANCE
     );
+}
+
+// 적 몬스터의 남은 체력에 따라 체력바 갱신
+export function updateEnemyHealthBar(enemy) {
+    if (!enemy.healthBar?.active) return;
+
+    const hpRatio = Phaser.Math.Clamp(
+        enemy.hp / enemy.maxHp,
+        0,
+        1
+    );
+
+    enemy.healthBar.setScale(hpRatio, 1);
+}
+
+// 적 몬스터 체력바 위치 갱신
+function updateEnemyHealthBarPosition(enemy) {
+    const width = GRAPHICS.ENEMY_HP_BAR_WIDTH;
+
+    // 몬스터 이미지 위치를 기준으로 계산
+    const target = enemy.monsterImage ?? enemy;
+
+    const x = target.x - width / 2;
+    const y = target.y - GRAPHICS.ENEMY_HP_BAR_OFFSET_Y;
+
+    enemy.healthBarBg.setPosition(x - 1, y);
+    enemy.healthBar.setPosition(x, y);
 }

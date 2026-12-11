@@ -1,8 +1,11 @@
 import Phaser from 'phaser';
-import { spawnEnemy } from '../entities/Enemy.js';
 import { updateHealthUI } from '../ui/HealthUI.js';
 import { showGameOverUI } from '../ui/GameOverUI.js';
 import { GAME_EVENTS } from '../config/gameEvents.js';
+import {
+    spawnEnemy,
+    updateEnemyHealthBar
+} from '../entities/Enemy.js';
 
 import {
     WORLD,
@@ -241,7 +244,14 @@ export function damageEnemy(
 
     const hitEnemy = targetEnemy;
 
-    hitEnemy.hp -= damage;
+    // 적 체력 감소
+    hitEnemy.hp = Math.max(
+        0,
+        hitEnemy.hp - damage
+    );
+
+    // 적 체력바 갱신
+    updateEnemyHealthBar(hitEnemy);
 
     if (hitEnemy.hp <= 0) {
         // 사망 위치 저장
