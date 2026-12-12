@@ -15,7 +15,10 @@ export function createSurvivalUI(scene) {
             stroke: '#000000',
             strokeThickness: 3
         }
-    ).setOrigin(0.5, 0).setDepth(10);
+    )
+        .setOrigin(0.5, 0)
+        .setScrollFactor(0)
+        .setDepth(10);
 
     // 생존 시간 표시
     scene.survivalTimeText = scene.add.text(
@@ -29,7 +32,10 @@ export function createSurvivalUI(scene) {
             stroke: '#000000',
             strokeThickness: 4
         }
-    ).setOrigin(0.5, 0).setDepth(10);
+    )
+        .setOrigin(0.5, 0)
+        .setScrollFactor(0)
+        .setDepth(10);
 }
 
 // 생존 시간 UI 갱신

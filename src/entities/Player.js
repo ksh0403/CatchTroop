@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME, PLAYER } from '../config/gameConstants.js';
+import { WORLD, PLAYER } from '../config/gameConstants.js';
 
 import {
     getNearestEnemy,
@@ -9,7 +9,10 @@ import {
 // 플레이어 생성 및 초기 설정
 export function createPlayer(scene) {
     scene.player = scene.add.circle(
-        400, 300, 20, 0xffd166
+        WORLD.WIDTH / 2,
+        WORLD.HEIGHT / 2,
+        20,
+        0xffd166
     );
 
     // 플레이어 이미지 표시
@@ -47,8 +50,13 @@ export function updatePlayer(scene, time, dt) {
     scene.player.x += direction.x * PLAYER.MOVE_SPEED * dt;
     scene.player.y += direction.y * PLAYER.MOVE_SPEED * dt;
 
-    scene.player.x = Phaser.Math.Clamp(scene.player.x, 20, 780);
-    scene.player.y = Phaser.Math.Clamp(scene.player.y, 20, 580);
+    scene.player.x = Phaser.Math.Clamp(
+        scene.player.x, 20, WORLD.WIDTH - 20
+    );
+    
+    scene.player.y = Phaser.Math.Clamp(
+        scene.player.y, 20, WORLD.HEIGHT - 20
+    );
 
     // 플레이어 이동 애니메이션
     let bounce = 0;

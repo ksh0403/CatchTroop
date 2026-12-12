@@ -1,15 +1,19 @@
 import Phaser from 'phaser';
-import { spawnEnemy } from '../entities/Enemy.js';
 import { updateHealthUI } from '../ui/HealthUI.js';
 import { showGameOverUI } from '../ui/GameOverUI.js';
 import { GAME_EVENTS } from '../config/gameEvents.js';
+import {
+    spawnEnemy,
+    updateEnemyHealthBar
+} from '../entities/Enemy.js';
 
 import {
-    GAME,
+    WORLD,
     PLAYER,
     ENEMY,
     ALLY,
-    COMBAT
+    COMBAT,
+    GRAPHICS
 } from '../config/gameConstants.js';
 
 // 플레이어 피해 및 사망 처리
@@ -106,12 +110,12 @@ export function updateEnemyBullets(scene, time, dt) {
             continue;
         }
 
-        // 화면 밖으로 나간 탄환 제거
+        // 월드 밖으로 나간 탄환 제거
         if (
             bullet.x < 0 ||
-            bullet.x > GAME.WIDTH ||
+            bullet.x > WORLD.WIDTH ||
             bullet.y < 0 ||
-            bullet.y > GAME.HEIGHT
+            bullet.y > WORLD.HEIGHT
         ) {
             bullet.destroy();
             scene.enemyBullets.splice(i, 1);
@@ -160,12 +164,12 @@ export function updateBullets(scene, dt) {
             continue;
         }
 
-        // 화면 밖으로 나간 탄환 제거
+        // 월드 밖으로 나간 탄환 제거
         if (
             bullet.x < 0 ||
-            bullet.x > GAME.WIDTH ||
+            bullet.x > WORLD.WIDTH ||
             bullet.y < 0 ||
-            bullet.y > GAME.HEIGHT
+            bullet.y > WORLD.HEIGHT
         ) {
             bullet.destroy();
             scene.bullets.splice(i, 1);
@@ -220,7 +224,9 @@ export function shootBullet(scene, targetEnemy) {
     );
 
     // 플레이어 마법탄 보라색 발광 효과
-    bullet.postFX.addGlow(0xa855f7, 8, 0, false);
+    if (GRAPHICS.ENABLE_GLOW) {
+        bullet.postFX.addGlow(0xa855f7, 8, 0, false);
+    }
 
     bullet.vx = Math.cos(angle);
     bullet.vy = Math.sin(angle);
@@ -238,7 +244,14 @@ export function damageEnemy(
 
     const hitEnemy = targetEnemy;
 
-    hitEnemy.hp -= damage;
+    // 적 체력 감소
+    hitEnemy.hp = Math.max(
+        0,
+        hitEnemy.hp - damage
+    );
+
+    // 적 체력바 갱신
+    updateEnemyHealthBar(hitEnemy);
 
     if (hitEnemy.hp <= 0) {
         // 사망 위치 저장

@@ -11,7 +11,9 @@ export function createTroopUI(scene) {
             stroke: '#000000',
             strokeThickness: 3,
         }
-    );
+    )
+        .setScrollFactor(0)
+        .setDepth(10);
 }
 
 // 현재 아군 수 갱신

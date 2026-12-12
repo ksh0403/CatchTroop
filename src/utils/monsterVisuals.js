@@ -1,3 +1,5 @@
+import { GRAPHICS } from '../config/gameConstants.js';
+
 // 몬스터 이미지 생성 및 시각 효과 적용
 export function createMonsterImage(
     scene,
@@ -23,14 +25,16 @@ export function createMonsterImage(
     image.setDepth(depth);
 
     // 몬스터 발광 효과 적용
-    image.postFX.addGlow(
-        glowColor,
-        glowStrength,
-        0,
-        false,
-        0.1,
-        12
-    );
+    if (GRAPHICS.ENABLE_GLOW) {
+        image.postFX.addGlow(
+            glowColor,
+            glowStrength,
+            0,
+            false,
+            0.1,
+            12
+        );
+    }
 
     // 생성된 몬스터 이미지 반환
     return image;

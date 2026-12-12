@@ -1,11 +1,15 @@
 import Phaser from 'phaser';
 import { createHealthUI } from '../ui/HealthUI.js';
 import { createTroopUI } from '../ui/TroopUI.js';
-import { registerReplaceUIEvents } from '../ui/ReplaceUI.js';
+import {
+    registerReplaceUIEvents,
+    skipReplaceUI
+} from '../ui/ReplaceUI.js';
 import { assetPath } from '../utils/assetPath.js';
 
 import {
     GAME,
+    WORLD,
     ALLY
 } from '../config/gameConstants.js';
 
@@ -70,6 +74,11 @@ import {
     updateScoreUI
 } from '../ui/ScoreUI.js';
 
+import {
+    createDebugUI,
+    updateDebugUI
+} from '../ui/DebugUI.js';
+
 export default class GameScene extends Phaser.Scene {
     constructor() {
         super('GameScene');
@@ -93,12 +102,6 @@ export default class GameScene extends Phaser.Scene {
         this.load.image(
             'replace_panel',
             assetPath('ui/replace_panel.png')
-        );
-
-        // 아군 교체 취소 버튼 이미지 불러오기
-        this.load.image(
-            'dont_replace_button',
-            assetPath('ui/dont_replace_button.png')
         );
 
         // 아군 선택 슬롯 이미지 불러오기
@@ -142,24 +145,41 @@ export default class GameScene extends Phaser.Scene {
         // 게임 화면이 서서히 밝아지는 효과
         this.cameras.main.fadeIn(600, 0, 0, 0);
 
-        // 게임 필드 배경 표시
-        this.fieldBackground = this.add.image(
-            GAME.WIDTH / 2,
-            GAME.HEIGHT / 2,
-            'field_background'
-        );
-
-        this.fieldBackground.setDisplaySize(
-            GAME.WIDTH,
-            GAME.HEIGHT
-        );
-        this.fieldBackground.setDepth(-100);
+        // 게임 필드 배경 반복 배치
+        for (let y = 0; y < WORLD.HEIGHT; y += GAME.HEIGHT) {
+            for (let x = 0; x < WORLD.WIDTH; x += GAME.WIDTH) {
+                this.add.image(
+                    x + GAME.WIDTH / 2,
+                    y + GAME.HEIGHT / 2,
+                    'field_background'
+                )
+                    .setDisplaySize(GAME.WIDTH, GAME.HEIGHT)
+                    .setDepth(-100);
+            }
+        }
 
         // 배경
         this.cameras.main.setBackgroundColor('#294b3a');
 
         // 플레이어 생성
         createPlayer(this);
+
+        // 카메라 이동 범위 설정
+        this.cameras.main.setBounds(
+            0,
+            0,
+            WORLD.WIDTH,
+            WORLD.HEIGHT
+        );
+
+        // 카메라가 플레이어를 따라가도록 설정
+        this.cameras.main.startFollow(this.player);
+
+        // 카메라 초기 위치 설정
+        this.cameras.main.centerOn(
+            this.player.x,
+            this.player.y
+        );
 
         // 키보드 입력
         this.cursors = this.input.keyboard.createCursorKeys();
@@ -230,17 +250,36 @@ export default class GameScene extends Phaser.Scene {
         // 점수 UI 생성
         createScoreUI(this);
 
+        // 개발용 성능 측정 UI 생성
+        createDebugUI(this);
+
         this.add.text(400, 550, 'Move: WASD / Arrow Keys', {
             fontSize: '18px',
             color: '#ffffff',
             stroke: '#000000',
             strokeThickness: 3,
-        }).setOrigin(0.5);
+        })
+            .setOrigin(0.5)
+            .setScrollFactor(0)
+            .setDepth(10);
     }
 
     update(time, delta) {
+        // 개발용 성능 측정 UI 갱신
+        updateDebugUI(this, time);
+    
+        // 스페이스바를 한 번 눌렀는지 확인
+        const skipPressed = Phaser.Input.Keyboard.JustDown(
+            this.cursors.space
+        );
+    
         // 아군 교체 창이 열려 있으면 게임 진행 중단
         if (this.isReplacingAlly) {
+            // 스페이스바를 누르면 교체 취소
+            if (skipPressed) {
+                skipReplaceUI(this);
+            }
+    
             return;
         }
 

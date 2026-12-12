@@ -14,7 +14,10 @@ export function createScoreUI(scene) {
             stroke: '#000000',
             strokeThickness: 3
         }
-    ).setOrigin(1, 0).setDepth(10);
+    )
+        .setOrigin(1, 0)
+        .setScrollFactor(0)
+        .setDepth(10);
 
     // 점수 표시
     scene.scoreText = scene.add.text(
@@ -28,7 +31,10 @@ export function createScoreUI(scene) {
             stroke: '#000000',
             strokeThickness: 4
         }
-    ).setOrigin(1, 0).setDepth(10);
+    )
+        .setOrigin(1, 0)
+        .setScrollFactor(0)
+        .setDepth(10);
 }
 
 // 점수 및 몬스터 처치 수 UI 갱신
