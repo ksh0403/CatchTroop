@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { GAME } from '../config/gameConstants.js';
 import { assetPath } from '../utils/assetPath.js';
 
 // 게임 시작 화면
@@ -22,13 +23,14 @@ export default class TitleScene extends Phaser.Scene {
     }
 
     create() {
-        // 시작 화면 배경
-        this.add.image(400, 300, 'title_screen')
-            .setDisplaySize(800, 600);
+        // 기존 4:3 이미지 전체가 보이도록 같은 비율로 확대한다.
+        const title = this.add.image(GAME.WIDTH / 2, GAME.HEIGHT / 2, 'title_screen');
+        title.setScale(Math.min(GAME.WIDTH / title.width, GAME.HEIGHT / title.height));
 
-        // 게임 시작 버튼
+        // 기존 이미지에서 버튼 중심은 위에서 440/600 지점이다.
+        const titleTop = title.y - title.displayHeight / 2;
         this.startButton = this.add.image(
-            400, 440, 'start_button'
+            title.x, titleTop + title.displayHeight * (440 / 600), 'start_button'
         );
 
         this.startButton.setDisplaySize(400, 130);

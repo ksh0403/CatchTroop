@@ -2,8 +2,8 @@
 // 게임 화면 설정
 // ─────────────────────
 export const GAME = {
-    WIDTH: 800,                  // 게임 화면 너비 (px)
-    HEIGHT: 600,                 // 게임 화면 높이 (px)
+    WIDTH: 1280,                 // 게임 화면 너비 (px)
+    HEIGHT: 720,                 // 게임 화면 높이 (px)
 };
 
 // ─────────────────────
@@ -12,6 +12,12 @@ export const GAME = {
 export const WORLD = {
     WIDTH: 2400,
     HEIGHT: 1800,
+};
+
+// 월드 배경 타일 크기 (px)
+export const BACKGROUND_TILE = {
+    WIDTH: 800,
+    HEIGHT: 600,
 };
 
 // ─────────────────────
@@ -36,8 +42,7 @@ export const ENEMY = {
     SPAWN_INTERVAL: 5000,        // 새로운 적 생성 주기 (5초)
     RESPAWN_DELAY: 3000,         // 적 처치 후 재생성 대기 시간 (3초)
 
-    SPAWN_MIN_DISTANCE: 350,     // 플레이어와 최소 생성 거리
-    SPAWN_MAX_DISTANCE: 550,     // 플레이어와 최대 생성 거리
+    SPAWN_SCREEN_MARGIN: 48,     // 화면 끝에서 적 중심까지의 최소 여백 (px)
     SPAWN_PADDING: 30,           // 월드 경계 여백
     SPAWN_ENEMY_DISTANCE: 50,    // 생성 시 다른 적과의 최소 간격
 

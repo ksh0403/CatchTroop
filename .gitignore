@@ -22,3 +22,14 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Codex and internal development documents
+/.codex/
+/AGENTS.md
+/.internal/
+
+# Secrets
+.env
+.env.*
+!.env.example
+auth.json

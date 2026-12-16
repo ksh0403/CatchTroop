@@ -8,6 +8,10 @@ const config = {
   width: GAME.WIDTH,
   height: GAME.HEIGHT,
   parent: 'app',
+  scale: {
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+  },
   scene: [TitleScene, GameScene],
 };
 
