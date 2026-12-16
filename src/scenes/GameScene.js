@@ -232,6 +232,8 @@ export default class GameScene extends Phaser.Scene {
         // 적
         this.enemy = null;
         this.enemies = [];
+        // 첫 렌더링 전에도 카메라 추적과 경계가 반영된 worldView를 사용한다.
+        this.cameras.main.preRender();
         spawnEnemy(this);
 
         // 아군 수 표시 UI 생성

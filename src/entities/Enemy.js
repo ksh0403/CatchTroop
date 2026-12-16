@@ -3,7 +3,6 @@ import { createMonsterImage } from '../utils/monsterVisuals.js';
 import { separateEntities } from '../utils/entityMovement.js';
 
 import {
-    GAME,
     WORLD,
     ENEMY,
     GRAPHICS
@@ -56,77 +55,53 @@ function createEnemyHealthBar(scene, enemy) {
     });
 }
 
-// 적 몬스터 생성
-export function spawnEnemy(scene) {
-    let spawnX = 0;
-    let spawnY = 0;
-    let validPosition = false;
+// 화면 밖 네 변을 무작위 순서로 검사한다. 첫 줄이 혼잡하면 한 줄 더 탐색한다.
+function findSpawnPosition(scene) {
+    const view = scene.cameras.main.worldView;
+    const padding = ENEMY.SPAWN_PADDING;
+    const spacing = ENEMY.SPAWN_ENEMY_DISTANCE;
+    const left = Math.max(view.left, padding);
+    const right = Math.min(view.right, WORLD.WIDTH - padding);
+    const top = Math.max(view.top, padding);
+    const bottom = Math.min(view.bottom, WORLD.HEIGHT - padding);
 
-    // 플레이어 기준 현재 카메라 영역 계산
-    const cameraX = Phaser.Math.Clamp(
-        scene.player.x - GAME.WIDTH / 2,
-        0,
-        WORLD.WIDTH - GAME.WIDTH
-    );
-
-    const cameraY = Phaser.Math.Clamp(
-        scene.player.y - GAME.HEIGHT / 2,
-        0,
-        WORLD.HEIGHT - GAME.HEIGHT
-    );
-
-    // 최대 30번까지 적 생성 위치 탐색
-    for (let attempt = 0; attempt < 30; attempt++) {
-        // 무작위 방향 결정
-        const angle = Math.random() * Math.PI * 2;
-
-        // 플레이어와의 생성 거리 결정
-        const distance = Phaser.Math.Between(
-            ENEMY.SPAWN_MIN_DISTANCE,
-            ENEMY.SPAWN_MAX_DISTANCE
-        );
-
-        // 플레이어 위치를 기준으로 생성 좌표 계산
-        const x = scene.player.x + Math.cos(angle) * distance;
-        const y = scene.player.y + Math.sin(angle) * distance;
-
-        // 월드 경계를 벗어나는 위치 제외
-        if (
-            x < ENEMY.SPAWN_PADDING ||
-            x > WORLD.WIDTH - ENEMY.SPAWN_PADDING ||
-            y < ENEMY.SPAWN_PADDING ||
-            y > WORLD.HEIGHT - ENEMY.SPAWN_PADDING
-        ) {
-            continue;
+    for (const margin of [ENEMY.SPAWN_SCREEN_MARGIN, ENEMY.SPAWN_SCREEN_MARGIN + spacing]) {
+        const sides = [];
+        if (view.left - margin >= padding) {
+            sides.push(t => ({ x: view.left - margin, y: top + t * (bottom - top) }));
+        }
+        if (view.right + margin <= WORLD.WIDTH - padding) {
+            sides.push(t => ({ x: view.right + margin, y: top + t * (bottom - top) }));
+        }
+        if (view.top - margin >= padding) {
+            sides.push(t => ({ x: left + t * (right - left), y: view.top - margin }));
+        }
+        if (view.bottom + margin <= WORLD.HEIGHT - padding) {
+            sides.push(t => ({ x: left + t * (right - left), y: view.bottom + margin }));
         }
 
-        // 현재 화면 안에 보이는 위치 제외
-        const isInsideScreen =
-            x >= cameraX - ENEMY.SPAWN_PADDING &&
-            x <= cameraX + GAME.WIDTH + ENEMY.SPAWN_PADDING &&
-            y >= cameraY - ENEMY.SPAWN_PADDING &&
-            y <= cameraY + GAME.HEIGHT + ENEMY.SPAWN_PADDING;
-
-        if (isInsideScreen) continue;
-
-        // 다른 적과 최소 간격 유지
-        const tooCloseToEnemy = scene.enemies.some(enemy => {
-            return enemy.active &&
-                Phaser.Math.Distance.Between(
-                    x, y, enemy.x, enemy.y
-                ) < ENEMY.SPAWN_ENEMY_DISTANCE;
-        });
-
-        if (!tooCloseToEnemy) {
-            spawnX = x;
-            spawnY = y;
-            validPosition = true;
-            break;
+        for (const pointOnSide of Phaser.Utils.Array.Shuffle(sides)) {
+            // 무작위 지점부터 한 변을 균등하게 나눠 검사한다.
+            const start = Math.random();
+            const samples = 32;
+            for (let i = 0; i < samples; i++) {
+                const { x, y } = pointOnSide((start + i / samples) % 1);
+                const blocked = scene.enemies.some(enemy =>
+                    enemy.active && Phaser.Math.Distance.Between(x, y, enemy.x, enemy.y) < spacing
+                );
+                if (!blocked) return { x, y };
+            }
         }
     }
 
-    // 적당한 위치를 찾지 못했다면 생성 건너뛰기
-    if (!validPosition) return;
+    return null;
+}
+
+// 적 몬스터 생성
+export function spawnEnemy(scene) {
+    const position = findSpawnPosition(scene);
+    if (!position) return;
+    const { x: spawnX, y: spawnY } = position;
 
     const enemy = scene.add.circle(
         spawnX,
