@@ -9,6 +9,7 @@ import { assetPath } from '../utils/assetPath.js';
 
 import {
     GAME,
+    BACKGROUND_TILE,
     WORLD,
     ALLY
 } from '../config/gameConstants.js';
@@ -146,14 +147,15 @@ export default class GameScene extends Phaser.Scene {
         this.cameras.main.fadeIn(600, 0, 0, 0);
 
         // 게임 필드 배경 반복 배치
-        for (let y = 0; y < WORLD.HEIGHT; y += GAME.HEIGHT) {
-            for (let x = 0; x < WORLD.WIDTH; x += GAME.WIDTH) {
+        const { WIDTH: tileWidth, HEIGHT: tileHeight } = BACKGROUND_TILE;
+        for (let y = 0; y < WORLD.HEIGHT; y += tileHeight) {
+            for (let x = 0; x < WORLD.WIDTH; x += tileWidth) {
                 this.add.image(
-                    x + GAME.WIDTH / 2,
-                    y + GAME.HEIGHT / 2,
+                    x + tileWidth / 2,
+                    y + tileHeight / 2,
                     'field_background'
                 )
-                    .setDisplaySize(GAME.WIDTH, GAME.HEIGHT)
+                    .setDisplaySize(tileWidth, tileHeight)
                     .setDepth(-100);
             }
         }
@@ -253,7 +255,7 @@ export default class GameScene extends Phaser.Scene {
         // 개발용 성능 측정 UI 생성
         createDebugUI(this);
 
-        this.add.text(400, 550, 'Move: WASD / Arrow Keys', {
+        this.add.text(GAME.WIDTH / 2, GAME.HEIGHT - 50, 'Move: WASD / Arrow Keys', {
             fontSize: '18px',
             color: '#ffffff',
             stroke: '#000000',

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { GAME } from '../config/gameConstants.js';
 import { spawnAlly } from '../entities/Ally.js';
 import { GAME_EVENTS } from '../config/gameEvents.js';
 import { MONSTER_NAMES } from '../data/monsterData.js';
@@ -30,10 +31,13 @@ export function registerReplaceUIEvents(scene) {
 }
 
 export function showReplaceUI(scene) {
+    const centerX = GAME.WIDTH / 2;
+    const centerY = GAME.HEIGHT / 2;
+
     // 교체 창 배경 이미지
     scene.replacePanel = scene.add.image(
-        400,
-        300,
+        centerX,
+        centerY,
         'replace_panel'
     )
         .setDisplaySize(740, 490)
@@ -56,8 +60,8 @@ export function showReplaceUI(scene) {
 
     // NEW CAPTURE 제목
     scene.captureInfoText = scene.add.text(
-        165,
-        275,
+        centerX - 235,
+        centerY - 25,
         'NEW CAPTURE',
         {
             fontSize: '15px',
@@ -70,8 +74,8 @@ export function showReplaceUI(scene) {
 
     // 신규 몬스터 한글 이름
     const captureNameText = scene.add.text(
-        165,
-        300,
+        centerX - 235,
+        centerY,
         candidateName,
         {
             fontSize: '20px',
@@ -87,8 +91,8 @@ export function showReplaceUI(scene) {
 
     // 새로 포획한 몬스터의 공격 유형 표시
     const captureTypeText = scene.add.text(
-        174,
-        402,
+        centerX - 226,
+        centerY + 102,
         candidateType,
         {
             fontSize: '15px',
@@ -110,7 +114,7 @@ export function showReplaceUI(scene) {
 
     const captureTypeIcon = scene.add.image(
         captureTypeText.x - captureTypeText.width / 2 - 11,
-        402,
+        captureTypeText.y,
         captureTypeIconKey
     )
         .setDisplaySize(18, 18)
@@ -132,8 +136,8 @@ export function showReplaceUI(scene) {
             : 0x6ee7b7;
 
     scene.capturePreview = scene.add.circle(
-        165,
-        352,
+        centerX - 235,
+        centerY + 52,
         32,
         captureColor
     ).setDepth(22);
@@ -216,8 +220,8 @@ export function showReplaceUI(scene) {
         const col = i % 5;
         const row = Math.floor(i / 5);
 
-        const x = 265 + col * 90;
-        const y = 285 + row * 75;
+        const x = centerX - 135 + col * 90;
+        const y = centerY - 15 + row * 75;
 
         // 아군 선택 슬롯 배경 이미지
         const slotBg = scene.add.image(
@@ -403,8 +407,8 @@ export function showReplaceUI(scene) {
     // 교체 취소 단축키 안내
     // ─────────────────────
 
-    const skipCenterX = 400;
-    const skipCenterY = 435;
+    const skipCenterX = centerX;
+    const skipCenterY = centerY + 135;
 
     // 안내 문구 공통 스타일
     const skipTextStyle = {

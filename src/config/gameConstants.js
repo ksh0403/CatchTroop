@@ -2,8 +2,8 @@
 // 게임 화면 설정
 // ─────────────────────
 export const GAME = {
-    WIDTH: 800,                  // 게임 화면 너비 (px)
-    HEIGHT: 600,                 // 게임 화면 높이 (px)
+    WIDTH: 1280,                 // 게임 화면 너비 (px)
+    HEIGHT: 720,                 // 게임 화면 높이 (px)
 };
 
 // ─────────────────────
@@ -12,6 +12,12 @@ export const GAME = {
 export const WORLD = {
     WIDTH: 2400,
     HEIGHT: 1800,
+};
+
+// 월드 배경 타일 크기 (px)
+export const BACKGROUND_TILE = {
+    WIDTH: 800,
+    HEIGHT: 600,
 };
 
 // ─────────────────────
