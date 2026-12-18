@@ -326,6 +326,7 @@ export default class GameScene extends Phaser.Scene {
 
         // 플레이어 이동
         updatePlayer(this, time, dt);
+        this.debugHitRanges.setPosition(this.player.x, this.player.y);
 
         // 적 몬스터 추적 및 공격
         updateEnemies(this, time, dt);

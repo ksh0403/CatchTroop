@@ -22,7 +22,8 @@ export function createPlayer(scene) {
         'player'
     );
 
-    scene.playerImage.setDisplaySize(86, 72);
+    // 512px 캔버스의 상하 여백을 포함해 기존 탐험가의 표시 크기를 유지한다.
+    scene.playerImage.setDisplaySize(86, 86);
     scene.playerImage.setDepth(3);
 
     // 기존 노란색 원 숨기기
