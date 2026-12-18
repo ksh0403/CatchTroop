@@ -1,11 +1,22 @@
 
 import Phaser from 'phaser';
-import { GAME } from '../config/gameConstants.js';
+import { GAME, COMBAT } from '../config/gameConstants.js';
 
 // 개발용 성능 측정 UI 생성 및 초기화
 export function createDebugUI(scene) {
     scene.debugVisible = true;
     scene.lastDebugUpdate = -Infinity;
+
+    // 이미지의 상하 이동과 무관한 전투 좌표에서 상대 중심까지의 거리를 표시한다.
+    scene.debugHitRanges = scene.add.graphics()
+        .setDepth(9)
+        .setPosition(scene.player.x, scene.player.y)
+        .lineStyle(1.5, 0xffa640, 0.95)
+        .strokeCircle(0, 0, COMBAT.CONTACT_HIT_RANGE)
+        .lineStyle(1.5, 0x42eaff, 0.95)
+        .strokeCircle(0, 0, COMBAT.ENEMY_BULLET_HIT_RANGE)
+        .fillStyle(0xffffff)
+        .fillCircle(0, 0, 2);
 
     // 콘솔 기록 관련 초기 설정
     scene.nextDebugLogTime = 10;
@@ -47,6 +58,7 @@ export function updateDebugUI(scene, time) {
     // F2 키로 UI 표시 및 숨기기
     if (Phaser.Input.Keyboard.JustDown(scene.debugKey)) {
         scene.debugVisible = !scene.debugVisible;
+        scene.debugHitRanges.setVisible(scene.debugVisible);
 
         scene.debugText.setVisible(
             scene.debugVisible
@@ -116,6 +128,8 @@ function refreshDebugText(scene, fps) {
 
     scene.debugText.setText([
         'DEBUG MODE [F2]',
+        `Orange: enemy <= ${COMBAT.CONTACT_HIT_RANGE}px`,
+        `Cyan: bullet <= ${COMBAT.ENEMY_BULLET_HIT_RANGE}px`,
         `FPS: ${fps}`,
         `Min FPS: ${minFps}`,
         `Enemies: ${scene.enemies.length}`,
